@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+# Customer data (SQLite) and the one-time JSON backup
+data/azi.db*
+data/backup-json/

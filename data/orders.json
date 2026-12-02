@@ -1,0 +1,65 @@
+[
+  {
+    "id": "5f8caf80-e52e-4768-a5b3-a7a980667b28",
+    "name": "Жанат Ашырбеков",
+    "phone": "456789076",
+    "address": "rytrytyjtyg",
+    "notes": "",
+    "items": [
+      {
+        "id": "wild-garden",
+        "name": "Дикий сад",
+        "quantity": 1,
+        "price": 5700
+      }
+    ],
+    "subtotal": 5700,
+    "deliveryFee": 500,
+    "total": 6200,
+    "status": "new",
+    "notificationStatus": "not-configured",
+    "createdAt": "2026-11-14T11:40:25.663Z"
+  },
+  {
+    "id": "c50f0dc4-c3e7-4e0b-adaa-4869bf98e313",
+    "name": "Жанат Ашырбеков",
+    "phone": "996703434343",
+    "address": "Адрес  в туда сюда",
+    "notes": "я лох",
+    "items": [
+      {
+        "id": "quiet-morning",
+        "name": "Нежный сборный букет",
+        "quantity": 1,
+        "price": 7300
+      }
+    ],
+    "subtotal": 7300,
+    "deliveryFee": 500,
+    "total": 7800,
+    "status": "new",
+    "notificationStatus": "not-configured",
+    "createdAt": "2026-11-16T12:10:05.068Z"
+  },
+  {
+    "id": "a747c9bc-a256-4206-9c0c-e46b8ab81be5",
+    "name": "Лох лохович",
+    "phone": "996703535535",
+    "address": "ыва ы а ы а ы ва ыва",
+    "notes": "ы а ыа ы аы ва ы ва",
+    "items": [
+      {
+        "id": "pink-lilies",
+        "name": "Розовые лилии",
+        "quantity": 1,
+        "price": 8200
+      }
+    ],
+    "subtotal": 8200,
+    "deliveryFee": 500,
+    "total": 8700,
+    "status": "new",
+    "notificationStatus": "sent",
+    "createdAt": "2026-11-16T12:16:33.594Z"
+  }
+]

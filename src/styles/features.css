@@ -1,0 +1,169 @@
+/* Checkout, consent, newsletter, WhatsApp, privacy page, admin status/product tools */
+
+/* ---------- Form helpers ---------- */
+input.is-invalid { border-color: #c0574c !important; box-shadow: 0 0 0 3px rgba(192, 87, 76, .14); }
+.field-hint { display: block; margin-top: 2px; color: #c0574c; font-size: 11px; }
+.consent-checkbox, .newsletter-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+.consent-checkbox input, .newsletter-consent input { flex: 0 0 auto; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--btn-bg); }
+.consent-checkbox a, .newsletter-consent a { color: var(--accent-color); text-decoration: underline; text-underline-offset: 2px; }
+.newsletter-consent { margin-top: 10px; font-size: 10.5px; }
+.subscribe-error { display: block; margin-top: 9px; color: #c0574c; font-size: 11px; }
+.newsletter-field button:disabled { opacity: .5; cursor: wait; }
+
+/* ---------- Delivery date & slot ---------- */
+.delivery-picker { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.delivery-picker legend { margin-bottom: 8px; font-family: var(--serif); font-size: 18px; }
+.delivery-slots { display: flex; flex-wrap: wrap; gap: 7px; }
+.delivery-slot {
+  position: relative;
+  padding: 9px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 11px;
+  color: var(--text-primary);
+  background: var(--card-bg);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, color .2s, transform .25s cubic-bezier(.3, 1.55, .5, 1);
+}
+.delivery-slot input { position: absolute; opacity: 0; pointer-events: none; }
+.delivery-slot:hover:not(.is-disabled) { border-color: var(--accent-color); }
+.delivery-slot.is-selected { color: var(--btn-text); border-color: var(--btn-bg); background: var(--btn-bg); transform: scale(1.04); }
+.delivery-slot.is-disabled { opacity: .4; cursor: not-allowed; text-decoration: line-through; }
+.delivery-slot:has(input:focus-visible) { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+
+/* ---------- WhatsApp ---------- */
+.whatsapp-button {
+  position: fixed;
+  z-index: 25;
+  right: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 99px;
+  color: #fff;
+  background: #25d366;
+  box-shadow: 0 12px 28px rgba(37, 211, 102, .35);
+  font-size: 13px;
+  font-weight: 600;
+  animation: whatsapp-in .6s cubic-bezier(.3, 1.55, .5, 1) 2.2s both;
+}
+.whatsapp-button span { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .4s ease; }
+.whatsapp-button:hover span { max-width: 220px; }
+.whatsapp-button::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgba(37, 211, 102, .55);
+  animation: whatsapp-pulse 2.4s ease-out 3s infinite;
+}
+.cart-toast { bottom: 90px; }
+@keyframes whatsapp-in { from { opacity: 0; transform: scale(.4) translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes whatsapp-pulse { to { box-shadow: 0 0 0 18px rgba(37, 211, 102, 0); } }
+
+/* ---------- Privacy ---------- */
+.privacy-page { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }
+.privacy-section { padding: 26px 28px; border: 1px solid var(--card-border); border-radius: 22px; background: var(--card-bg); }
+.privacy-section h2 { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; font-size: clamp(22px, 2.6vw, 28px); }
+.privacy-section h2 span { color: transparent; font-size: 1.3em; -webkit-text-stroke: 1px var(--accent-color); }
+.privacy-section ul { display: grid; gap: 8px; margin: 0; padding-left: 20px; color: var(--text-muted); font-size: 14px; line-height: 1.75; }
+.privacy-section li::marker { color: var(--accent-color); }
+.privacy-updated { margin: 6px 0 0; color: var(--text-muted); font-size: 12px; text-align: right; }
+
+/* ---------- Admin: statuses ---------- */
+.status-control { display: grid; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--a-line, var(--card-border)); }
+.status-badge { width: fit-content; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; }
+.status-badge.tone-new { color: #fff; background: var(--accent-color); animation: badge-glow 2s ease-in-out infinite; }
+.status-badge.tone-progress { color: #a56a24; background: rgba(197, 138, 72, .16); }
+.status-badge.tone-done { color: #3f7d4f; background: rgba(79, 138, 100, .15); }
+.status-badge.tone-cancelled { color: #8e7f86; background: var(--bg-secondary); text-decoration: line-through; }
+.status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.admin-shell .status-actions button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform .2s, filter .2s;
+}
+.admin-shell .status-actions .status-next { border: 1px solid var(--a-accent); color: #fff; background: linear-gradient(135deg, #8f4058, #b45c72); }
+.admin-shell .status-actions .status-cancel { border: 1px solid var(--a-line); color: #b0483d; background: transparent; }
+.admin-shell .status-actions button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(.96); }
+.admin-shell .status-actions select { width: auto; min-height: 32px; margin-left: auto; padding: 4px 8px; font-size: 11.5px; }
+.admin-entry.status-cancelled, .admin-entry.status-done { opacity: .72; }
+.admin-entry.status-new { border-color: color-mix(in srgb, var(--accent-color) 45%, var(--a-line)); }
+.admin-delivery-when {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 11px;
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent-color) 9%, transparent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.admin-delivery-when svg { color: var(--accent-color); }
+.admin-hint { margin: -4px 0 14px; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+@keyframes badge-glow { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-color) 18%, transparent); } }
+
+/* ---------- Admin: product form & list ---------- */
+.admin-collapsible, .admin-shell .editor-card { scroll-margin-top: 110px; }
+.admin-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.admin-filters-box { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--a-line); border-radius: 16px; background: var(--bg-primary); }
+.admin-filters-title { margin: 0 0 4px; font-weight: 700; }
+.admin-filters-title small { color: var(--text-muted); font-weight: 400; }
+.admin-chips { margin: 12px 0 0; padding: 0; border: 0; }
+.admin-chips legend { margin-bottom: 7px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.admin-chips > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-shell .admin-chips label { position: relative; margin: 0; font-weight: 500; cursor: pointer; }
+.admin-chips input { position: absolute; opacity: 0; pointer-events: none; }
+.admin-chips span {
+  display: inline-block;
+  padding: 6px 11px;
+  border: 1px solid var(--a-line);
+  border-radius: 99px;
+  color: var(--text-muted);
+  background: var(--card-bg);
+  font-size: 12px;
+  transition: color .2s, background .2s, border-color .2s;
+}
+.admin-chips input:checked + span { color: #fff; border-color: var(--a-accent); background: var(--a-accent); }
+.admin-chips input:focus-visible + span { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+.admin-image-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.admin-image-row .product-image-preview { width: 96px; height: 116px; margin: 0; }
+.admin-image-row input { flex: 1; min-width: 200px; }
+.admin-tag-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.admin-tag-list span { padding: 2px 7px; border-radius: 99px; color: var(--text-muted); background: var(--bg-secondary); font-size: 10.5px; }
+.admin-warning { margin: 6px 0 0 !important; color: #a56a24 !important; font-size: 11px !important; }
+.admin-product-entry.is-editing { border-color: var(--accent-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 18%, transparent); }
+.admin-product-entry.is-unavailable > img { filter: grayscale(.8); opacity: .6; }
+.admin-shell .admin-product-entry > .post-actions { grid-column: 1 / -1; }
+
+/* ---------- Admin: table ---------- */
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th { padding: 10px 12px; border-bottom: 1px solid var(--a-line); color: var(--text-muted); font-size: 11px; font-weight: 600; text-align: left; text-transform: uppercase; letter-spacing: .06em; }
+.admin-table td { padding: 11px 12px; border-bottom: 1px solid var(--a-line); }
+.admin-table tr { transition: background .2s; }
+.admin-table tbody tr:hover { background: var(--bg-secondary); }
+.admin-table td a { color: var(--accent-color); }
+.admin-table .post-actions { justify-content: flex-end; }
+
+@media (max-width: 640px) {
+  .admin-form-row { grid-template-columns: 1fr; }
+  .whatsapp-button { right: 16px; height: 52px; padding: 0 14px; }
+  .privacy-section { padding: 20px; }
+}

@@ -1,0 +1,198 @@
+[
+  {
+    "id": "quiet-morning",
+    "name": "Нежный сборный букет",
+    "detail": "Пионы, розы, гортензии и кустовые гвоздики",
+    "description": "Пионы, розы и гортензии в нежных оттенках — красивый подарок для любого случая.",
+    "price": 7300,
+    "image": "/uploads/quiet-morning.jpg",
+    "tag": "Бестселлер",
+    "flowerTypes": [
+      "Пиондор",
+      "Розалар",
+      "Аралаш десте"
+    ],
+    "occasions": [
+      "Туулган күн",
+      "Юбилей",
+      "Үйлөнүү тою"
+    ],
+    "sizeFormat": "Чоң десте",
+    "colors": [
+      "Кызгылт",
+      "Ак"
+    ],
+    "category": "mixed",
+    "isAvailable": true
+  },
+  {
+    "id": "wild-garden",
+    "name": "Голубая гортензия",
+    "detail": "Пышные гортензии в голубых и розовых оттенках",
+    "description": "Пышные голубые и розовые гортензии для яркого и воздушного подарка.",
+    "price": 5700,
+    "image": "/uploads/hydrangeas.jpg",
+    "tag": "Сезонное",
+    "flowerTypes": [
+      "Гортензиялар"
+    ],
+    "occasions": [
+      "Туулган күн",
+      "Күнүмдүк сюрприз"
+    ],
+    "sizeFormat": "Орточо десте",
+    "colors": [
+      "Кызгылт",
+      "Ак",
+      "Ар түрдүү"
+    ],
+    "category": "mixed",
+    "isAvailable": true
+  },
+  {
+    "id": "pink-reverie",
+    "name": "Кустовые розы",
+    "detail": "Нежные розовые розы с пышными бутонами",
+    "description": "Розовые кустовые розы — классика для признания и тёплого сюрприза.",
+    "price": 7600,
+    "image": "/uploads/roses.jpg",
+    "tag": "",
+    "flowerTypes": [
+      "Розалар"
+    ],
+    "occasions": [
+      "Сүйүү күнү",
+      "Туулган күн"
+    ],
+    "sizeFormat": "Кичинекей десте",
+    "colors": [
+      "Кызгылт"
+    ],
+    "category": "roses",
+    "isAvailable": true
+  },
+  {
+    "id": "pink-lilies",
+    "name": "Розовые лилии",
+    "detail": "Ароматные лилии и свежая зелень",
+    "description": "Розовые лилии с зеленью добавят празднику яркости и аромата.",
+    "price": 8200,
+    "image": "/uploads/lilies.jpg",
+    "tag": "",
+    "flowerTypes": [
+      "Лилиялар"
+    ],
+    "occasions": [
+      "Туулган күн",
+      "Юбилей",
+      "Үйлөнүү тою"
+    ],
+    "sizeFormat": "Орточо десте",
+    "colors": [
+      "Кызгылт"
+    ],
+    "category": "mono",
+    "isAvailable": true
+  },
+  {
+    "id": "peony-cloud",
+    "name": "Облако пионов",
+    "detail": "Пышные розовые садовые пионы",
+    "description": "Пышные розовые пионы — романтичный букет для особенного дня.",
+    "price": 9000,
+    "image": "/uploads/peonies.jpg",
+    "tag": "Сезонное",
+    "flowerTypes": [
+      "Пиондор"
+    ],
+    "occasions": [
+      "Туулган күн",
+      "Юбилей",
+      "Сүйүү күнү"
+    ],
+    "sizeFormat": "Чоң десте",
+    "colors": [
+      "Кызгылт"
+    ],
+    "category": "mono",
+    "isAvailable": true
+  },
+  {
+    "id": "spring-tulips",
+    "name": "Весенние тюльпаны",
+    "detail": "Яркие тюльпаны в белой упаковке",
+    "description": "Розовые тюльпаны дарят лёгкое весеннее настроение.",
+    "price": 6500,
+    "image": "/uploads/tulips.jpg",
+    "tag": "",
+    "flowerTypes": [
+      "Тюльпандар"
+    ],
+    "occasions": [
+      "Туулган күн",
+      "Күнүмдүк сюрприз",
+      "Сүйүү күнү"
+    ],
+    "sizeFormat": "Орточо десте",
+    "colors": [
+      "Кызгылт"
+    ],
+    "category": "mono",
+    "isAvailable": true
+  },
+  {
+    "id": "white-eustoma",
+    "name": "Белая эустома",
+    "detail": "Белая эустома с нежными бутонами",
+    "description": "Белая эустома с нежными бутонами — элегантный букет для поздравления.",
+    "price": 7200,
+    "image": "/uploads/eustoma.jpg",
+    "tag": "",
+    "flowerTypes": [
+      "Эустомалар"
+    ],
+    "occasions": [
+      "Туулган күн",
+      "Үйлөнүү тою",
+      "Күнүмдүк сюрприз"
+    ],
+    "sizeFormat": "Орточо десте",
+    "colors": [
+      "Ак"
+    ],
+    "category": "mono",
+    "isAvailable": true
+  },
+  {
+    "id": "15b5a39a-c0a1-4f8f-a98a-1a8e09a0b151",
+    "name": "Flowers",
+    "detail": "sdfghjkl",
+    "description": "rdtfyghjkl;",
+    "price": 328,
+    "image": "/uploads/4fb33a79-5b9e-402e-a28b-c94d4dc11980.jpg",
+    "tag": "",
+    "category": "mixed",
+    "isAvailable": true,
+    "flowerTypes": [
+      "Аралаш десте"
+    ],
+    "occasions": [],
+    "sizeFormat": "",
+    "colors": []
+  },
+  {
+    "id": "b74b1b59-b752-4807-aee3-82623379bda7",
+    "name": "Flowers fhfhj b",
+    "detail": "s dfsdfdsf",
+    "description": "df df d",
+    "price": 353,
+    "image": "/uploads/79d6e6c2-c2b1-4b6f-99fd-9c5f8a43a54f.jpg",
+    "tag": "",
+    "category": "mono",
+    "isAvailable": true,
+    "flowerTypes": [],
+    "occasions": [],
+    "sizeFormat": "",
+    "colors": []
+  }
+]
