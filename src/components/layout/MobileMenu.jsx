@@ -75,7 +75,7 @@ export default function MobileMenu({ open, onClose, toggleRef }) {
         <nav className="mobile-menu-links" aria-label={t('Навигация')}>
           {MENU_COLLECTIONS.map((item, index) => (
             <Link key={item.label} to={item.to} onClick={onClose} style={{ '--i': index }}>
-              <span aria-hidden="true">{item.icon}</span>{t(item.label)}
+              {t(item.label)}
             </Link>
           ))}
         </nav>

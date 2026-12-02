@@ -48,10 +48,10 @@ export const CATEGORIES = [
 ]
 
 export const MENU_COLLECTIONS = [
-  { icon: '🌹', label: 'Розы', to: '/catalog?flower=Розалар' },
-  { icon: '💐', label: 'Сборные букеты', to: '/catalog?flower=Аралаш десте' },
-  { icon: '📦', label: 'В шляпных коробках', to: '/catalog?size=Кутудагы гүлдөр' },
-  { icon: '🎁', label: 'Подарки и открытки', to: '/catalog' },
+  { label: 'Розы', to: '/catalog?flower=Розалар' },
+  { label: 'Сборные букеты', to: '/catalog?flower=Аралаш десте' },
+  { label: 'В шляпных коробках', to: '/catalog?size=Кутудагы гүлдөр' },
+  { label: 'Подарки и открытки', to: '/catalog' },
 ]
 
 export const NAV_LINKS = [
