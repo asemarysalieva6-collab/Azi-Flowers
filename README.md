@@ -3,28 +3,39 @@
 ## Run locally
 
 1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env` with `Copy-Item .env.example .env` on Windows, then edit it with `notepad .env`.
-3. Create a Telegram bot by messaging `@BotFather` and using `/newbot`. Copy its token into `TELEGRAM_BOT_TOKEN`. Open the new bot in Telegram and send `/start`. If a bot token has been shared publicly, revoke it with BotFather and configure a newly generated token instead.
-4. To get the destination chat ID, run this from the project directory after sending `/start`:
+2. Copy `.env.example` to `.env` with `Copy-Item .env.example .env` on Windows, then edit it with `notepad .env`. Set `DATABASE_URL` to the PostgreSQL connection URI from the Supabase dashboard; it is a server-only secret.
+3. In Supabase **SQL Editor**, run `backend/schema.sql` once to create the application tables.
+4. Create a Telegram bot by messaging `@BotFather` and using `/newbot`. Copy its token into `TELEGRAM_BOT_TOKEN`. Open the new bot in Telegram and send `/start`. If a bot token has been shared publicly, revoke it with BotFather and configure a newly generated token instead.
+5. To get the destination chat ID, run this from the project directory after sending `/start`:
 
    ```sh
    node --input-type=module -e "import 'dotenv/config'; const r=await fetch('https://api.telegram.org/bot'+process.env.TELEGRAM_BOT_TOKEN+'/getUpdates'); const d=await r.json(); console.log(JSON.stringify(d.result?.map(x=>x.message?.chat).filter(Boolean),null,2))"
    ```
 
    Copy the `id` value into `TELEGRAM_CHAT_ID`. For a group, add the bot, send a command mentioning it, and use that group's chat ID (often a negative number). If Telegram returns no updates, send another message and run the command again.
-5. Set `BOOKING_TIMEZONE` to the shop's IANA timezone for validating bouquet pickup times; the example uses `Asia/Bishkek`. To enable the admin panel too, set `ADMIN_EMAIL` to the admin's login email, `ADMIN_PASSWORD` to a unique password of at least 8 characters and `SESSION_SECRET` to a random secret of at least 32 characters. Longer passwords are strongly recommended. Generate a session secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
-6. Never put the bot token in client-side code or commit `.env`. Run `npm run dev`. Vite prints the address to open (usually `http://127.0.0.1:5173`, or `5174` if 5173 is occupied); the public journal is `/journal`, and admin login is `/login` (old `/posts`, `/login.html` and `/admin.html` URLs redirect). The home-page bouquet reservation form submits to `POST /api/reservations`.
-7. Customers must create an account at `/account` (name, phone, email, password) before they can place an order; their orders appear on that page. "Forgot password" on both `/account` and `/login` emails a 6-digit code, which needs `SMTP_USER` / `SMTP_PASS` (for Gmail, a Google App password).
+6. Set `BOOKING_TIMEZONE` to the shop's IANA timezone for validating bouquet pickup times; the example uses `Asia/Bishkek`. To enable the admin panel too, set `ADMIN_EMAIL` to the admin's login email, `ADMIN_PASSWORD` to a unique password of at least 8 characters and `SESSION_SECRET` to a random secret of at least 32 characters. Longer passwords are strongly recommended. Generate a session secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+7. Never put `DATABASE_URL` or the Telegram bot token in client-side code or commit `.env`. Run `npm run dev`. Vite prints the address to open (usually `http://127.0.0.1:5173`, or `5174` if 5173 is occupied); the public journal is `/journal`, and admin login is `/login` (old `/posts`, `/login.html` and `/admin.html` URLs redirect). The home-page bouquet reservation form submits to `POST /api/reservations`.
+8. Customers must create an account at `/account` (name, phone, email, password) before they can place an order; their orders appear on that page. "Forgot password" on both `/account` and `/login` emails a 6-digit code, which needs `SMTP_USER` / `SMTP_PASS` (for Gmail, a Google App password).
 
-For production, run `npm run build`, set the environment variables in the Node.js hosting provider's secret/environment settings, and run `npm start`. Set `PORT` if required by the host. Point the domain to the Node.js app so both the website and `/api/reservations` use the same origin. A static-only host cannot deliver Telegram messages securely; deploy the Express server as well. Use HTTPS in production. If the app is behind an HTTPS reverse proxy, set `NODE_ENV=production` and `TRUST_PROXY=1`.
+## Production deployment (Netlify + Render)
 
-## Data storage (SQLite)
+- Netlify should build from the repository root using `netlify.toml`; its `/api/*` and `/uploads/*` rewrites proxy to `https://azi-flowers.onrender.com`. Leave `VITE_API_URL` unset in Netlify so browser requests and login cookies stay same-origin.
+- Keep the Render service's **Root Directory** at the repository root. Use `npm ci` as its build command and `npm start` as its start command. Set `NODE_ENV=production`, `TRUST_PROXY=1`, `CORS_ORIGIN=https://azi-flowers.netlify.app`, and the private `DATABASE_URL` in Render's Environment settings. Also configure the admin, email and Telegram variables there if those features are needed.
+- Never put `DATABASE_URL` in Netlify environment variables, frontend code, or a committed file.
+- Use HTTPS for both services. If using a custom Netlify domain, add its exact origin to Render's `CORS_ORIGIN`.
 
-All shop data — products, orders, reservations, reviews, posts and newsletter subscribers — lives in one SQLite file, `data/azi.db` (override with `DATABASE_FILE`). It uses Node's built-in `node:sqlite`, so Node **22.13 or newer** is required and there is nothing extra to install. The schema and queries are in `server/db.js`.
+## Data storage (Supabase)
 
-On first start, every empty table is filled from the old `data/*.json` files, so upgrading keeps existing data; the JSON files are no longer written afterwards (a copy was kept in `data/backup-json/`). Back up `data/azi.db` (and `data/product-images/`) regularly — copying the file while the server is stopped is enough. Both are git-ignored because they contain customer data.
+The Render API stores products, product images, orders, reservations, reviews, posts, newsletter subscribers, customer accounts and admin settings in Supabase PostgreSQL. The schema is in `backend/schema.sql`; row-level security is enabled, and the API connects using the private PostgreSQL connection URI.
 
-Run `npm test` for the server unit tests (validation rules and the database layer).
+### Move existing SQLite data
+
+1. Back up the current SQLite database and its `data/product-images/` directory. For production data, use the actual database file from the existing Render service/persistent disk; a local database may not contain the latest customer orders.
+2. Set `DATABASE_FILE` to that SQLite file and place its image directory at `data/product-images/`. Do not commit or send the database backup elsewhere; it contains customer data and password hashes.
+3. After running `backend/schema.sql` and configuring `DATABASE_URL` in the local `.env`, run `npm run migrate:supabase -- --products-only --apply` to move only bouquets and their photos, or omit `--products-only` to move all local SQLite data. The command upserts existing rows and copies product photos into the `product_images` table. Review the counts and confirm the data in Supabase before switching production traffic.
+4. The migration is explicit and is not run at server startup. Re-running it updates matching IDs, so take a Supabase backup first.
+
+Run `npm test` for the server unit tests (validation rules and the legacy SQLite import helper).
 
 ## Posts
 
@@ -32,7 +43,7 @@ The public journal only shows published posts. The admin panel at `/admin/posts`
 
 ## Product catalog
 
-The admin panel at `/admin/products` can add, edit and delete bouquets, toggle availability, and set the card label and the catalogue filter tags (flowers, occasion, colour, size). When editing, a new photo is optional. Photos are resized in the browser, validated by the server, and stored under `data/product-images`; replacing a photo deletes the old file. Product `detail` is the short card subtitle and `description` is the full text (up to 2,000 characters). Add translations for customer-facing product names and texts to `src/i18n.js`.
+The admin panel at `/admin/products` can add, edit and delete bouquets, toggle availability, and set the card label and the catalogue filter tags (flowers, occasion, colour, size). When editing, a new photo is optional. Photos are resized in the browser, validated by the server, and stored in the Supabase `product_images` table; replacing a photo removes the old row. Product `detail` is the short card subtitle and `description` is the full text (up to 2,000 characters). Add translations for customer-facing product names and texts to `frontend/src/i18n.js`.
 
 The storefront filters bouquets in the browser. A bouquet must match the price range and every selected filter, so a bouquet without filter tags only appears when no filters are selected — the admin list warns about such bouquets.
 
@@ -46,7 +57,7 @@ All storefront amounts are in Kyrgyz som (KGS), including bouquet prices, delive
 
 ## Languages
 
-The storefront supports Kyrgyz (`ky`), Russian (`ru`), and English (`en`). The `KG` / `RU` / `EN` controls switch languages client-side, save the choice in `localStorage`, and update the document language and title without reloading. UI strings and sample product translations are kept in `src/i18n.js`; add a key to each language when adding customer-facing copy. Filter metadata remains language-independent so filtering continues to work after switching languages.
+The storefront supports Kyrgyz (`ky`), Russian (`ru`), and English (`en`). The `KG` / `RU` / `EN` controls switch languages client-side, save the choice in `localStorage`, and update the document language and title without reloading. UI strings and sample product translations are kept in `frontend/src/i18n.js`; add a key to each language when adding customer-facing copy. Filter metadata remains language-independent so filtering continues to work after switching languages.
 
 For a WordPress site, use a multilingual plugin such as Polylang, WPML, or TranslatePress, and translate product fields as well as the theme UI. Tilda's multilingual site feature uses separate language versions of pages; add a visible language switcher linking matching pages and keep product/catalog translations in each version.
 
@@ -58,17 +69,17 @@ Customer reviews are saved with a pending status and must be approved in `/admin
 
 ## Frontend structure
 
-The whole site — storefront, journal, admin login and admin panel — is one React app routed with `react-router-dom`. Express serves only the API, uploaded images and the built `dist/`, and returns `index.html` for every other HTML request so client-side routes work on refresh.
+The whole site — storefront, journal, admin login and admin panel — is one React app in `frontend/`, routed with `react-router-dom`. Netlify serves the frontend and proxies API requests to the Render Express server; uploaded product photos are read from Supabase PostgreSQL. Run both locally with `npm run dev`, or only the frontend with `npm run dev:frontend`.
 
-- Routes (`src/App.jsx`): `/`, `/catalog` (filters are in the URL, e.g. `/catalog?flower=Розалар`), `/catalog/:productId`, `/favorites`, `/booking?product=<id>`, `/reviews`, `/about`, `/journal`, `/login`, `/admin`, plus a 404 page. Admin screens load as a separate chunk.
-- State lives in `src/context/` (`PreferencesContext` for language/theme, `ShopContext` for catalog/cart/favourites, `ToastContext`).
-- Components are grouped by area in `src/components/` (`layout`, `catalog`, `cart`, `reviews`, `booking`, `home`, `admin`, `motion`, `ui`); pages are in `src/pages/`.
-- Motion: `src/hooks/useMotion.js` drives scroll reveals (`data-reveal`), the sticky header, scroll progress, hero parallax and card tilt (`data-tilt`); animation styles are in `src/styles/enhancements.css`. Everything respects `prefers-reduced-motion`.
-- New UI strings go in `src/i18n-extra.js` (or `src/i18n.js`) for all three languages.
+- Routes (`frontend/src/App.jsx`): `/`, `/catalog` (filters are in the URL, e.g. `/catalog?flower=Розалар`), `/catalog/:productId`, `/favorites`, `/booking?product=<id>`, `/reviews`, `/about`, `/journal`, `/login`, `/admin`, plus a 404 page. Admin screens load as a separate chunk.
+- State lives in `frontend/src/context/` (`PreferencesContext` for language/theme, `ShopContext` for catalog/cart/favourites, `ToastContext`).
+- Components are grouped by area in `frontend/src/components/` (`layout`, `catalog`, `cart`, `reviews`, `booking`, `home`, `admin`, `motion`, `ui`); pages are in `frontend/src/pages/`.
+- Motion: `frontend/src/hooks/useMotion.js` drives scroll reveals (`data-reveal`), the sticky header, scroll progress, hero parallax and card tilt (`data-tilt`); animation styles are in `frontend/src/styles/enhancements.css`. Everything respects `prefers-reduced-motion`.
+- New UI strings go in `frontend/src/i18n-extra.js` (or `frontend/src/i18n.js`) for all three languages.
 
 ## SEO, privacy, newsletter
 
-- `/robots.txt` and `/sitemap.xml` (all pages and bouquets) are generated by the server; set `SITE_URL` so they use your real domain. Each page sets its title, description, canonical link and Open Graph tags; product pages also include schema.org `Product` data (price, stock, rating). The favicon and social preview image are in `public/`.
-- `/privacy` is a template privacy policy (`src/pages/PrivacyPage.jsx`) — have it checked against Kyrgyz personal-data law before launch. Checkout, booking, reviews and the newsletter all require consent.
+- `/robots.txt` and `/sitemap.xml` (all pages and bouquets) are generated by the server; set `SITE_URL` so they use your real domain. Each page sets its title, description, canonical link and Open Graph tags; product pages also include schema.org `Product` data (price, stock, rating). The favicon and social preview image are in `frontend/public/`.
+- `/privacy` is a template privacy policy (`frontend/src/pages/PrivacyPage.jsx`) — have it checked against Kyrgyz personal-data law before launch. Checkout, booking, reviews and the newsletter all require consent.
 - Newsletter sign-ups are stored in the database and listed under `/admin/subscribers` (with "copy all addresses"). Sending emails is not built in — use your mail service.
-- A floating WhatsApp button appears once `WHATSAPP_NUMBER` is set in `src/constants.js`; the shop phone, email, Telegram and Instagram links live there too.
+- A floating WhatsApp button appears once `WHATSAPP_NUMBER` is set in `frontend/src/constants.js`; the shop phone, email, Telegram and Instagram links live there too.

@@ -1,0 +1,5 @@
+/api/*  https://azi-flowers.onrender.com/api/:splat  200
+/uploads/*  https://azi-flowers.onrender.com/uploads/:splat  200
+/admin  /index.html  200
+/admin/*  /index.html  200
+/*  /index.html  200

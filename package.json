@@ -4,11 +4,16 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n api,web \"node --watch-path=server.js --watch-path=server --watch-path=.env server.js\" \"vite --host 127.0.0.1\"",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "concurrently -k -n api,web \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "vite --config frontend/vite.config.js --host 127.0.0.1",
+    "dev:backend": "node --watch-path=server.js --watch-path=server --watch-path=.env server.js",
+    "dev:supabase": "npm run dev",
+    "build": "vite build --config frontend/vite.config.js",
+    "preview": "vite preview --config frontend/vite.config.js",
     "start": "node server.js",
-    "test": "node --test server/"
+    "test": "node --test server/",
+    "migrate:supabase": "node server/migrate-sqlite-to-supabase.js",
+    "setup:supabase": "node server/setup-supabase-schema.js"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
@@ -19,6 +24,7 @@
     "helmet": "^8.1.0",
     "lucide-react": "^0.468.0",
     "nodemailer": "^6.10.1",
+    "pg": "^8.16.3",
     "react": "latest",
     "react-dom": "latest",
     "react-router-dom": "^7.18.5",
