@@ -39,9 +39,10 @@ const port = Number(process.env.PORT || 3000)
 const adminPassword = process.env.ADMIN_PASSWORD
 const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
 const adminConfigured = typeof adminPassword === 'string' && adminPassword.length >= 8 &&
-  adminEmail.includes('@') &&
-  typeof process.env.SESSION_SECRET === 'string' && process.env.SESSION_SECRET.length >= 32
-const sessionSecret = adminConfigured ? process.env.SESSION_SECRET : crypto.randomBytes(32).toString('hex')
+  adminEmail.includes('@')
+const sessionSecret = typeof process.env.SESSION_SECRET === 'string' && process.env.SESSION_SECRET.length >= 32
+  ? process.env.SESSION_SECRET
+  : crypto.randomBytes(32).toString('hex')
 const bookingTimezone = process.env.BOOKING_TIMEZONE || 'Asia/Bishkek'
 const siteUrl = (process.env.SITE_URL || '').replace(/\/+$/, '')
 
