@@ -139,6 +139,32 @@ function safeEqual(left, right) {
   return crypto.timingSafeEqual(leftHash, rightHash)
 }
 
+function createAdminToken(v, csrfToken) {
+  const payload = Buffer.from(JSON.stringify({ v, csrfToken, exp: Date.now() + 8 * 60 * 60 * 1000 })).toString('base64url')
+  const signature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('base64url')
+  return `${payload}.${signature}`
+}
+
+async function verifyAdminToken(req) {
+  const authorization = req.get('authorization')
+  if (!authorization?.startsWith('Bearer ')) return null
+  const token = authorization.slice(7)
+  const dot = token.lastIndexOf('.')
+  if (dot < 1) return null
+  const payload = token.slice(0, dot)
+  const signature = token.slice(dot + 1)
+  const expected = crypto.createHmac('sha256', sessionSecret).update(payload).digest('base64url')
+  if (!safeEqual(signature, expected)) return null
+  try {
+    const session = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
+    if (!session?.csrfToken || !session?.v || Number(session.exp) <= Date.now()) return null
+    if (session.v !== await sessionVersion()) return null
+    return session
+  } catch {
+    return null
+  }
+}
+
 // ---------- Admin password (a changed password is stored hashed in the DB and overrides .env) ----------
 const sessionVersion = async () => (await store.settings.get('admin_session_version')) || '0'
 
@@ -261,7 +287,9 @@ async function requireAdmin(req, res, next) {
   if (!adminConfigured) {
     return res.status(503).json({ error: 'Админ панелди колдонуу үчүн .env файлына ADMIN_EMAIL, ADMIN_PASSWORD жана SESSION_SECRET коюңуз.' })
   }
-  if (req.session?.authenticated !== true || req.session.v !== await sessionVersion()) {
+  const bearerSession = await verifyAdminToken(req)
+  req.adminSession = bearerSession
+  if (!bearerSession && (req.session?.authenticated !== true || req.session.v !== await sessionVersion())) {
     req.session = null
     return res.status(401).json({ error: 'Администратор катары кириңиз.' })
   }
@@ -270,7 +298,8 @@ async function requireAdmin(req, res, next) {
 
 function requireCsrf(req, res, next) {
   const token = req.get('x-csrf-token')
-  if (!req.session?.csrfToken || typeof token !== 'string' || !safeEqual(token, req.session.csrfToken)) {
+  const csrfToken = req.adminSession?.csrfToken || req.session?.csrfToken
+  if (!csrfToken || typeof token !== 'string' || !safeEqual(token, csrfToken)) {
     return res.status(403).json({ error: 'Сессиянын коргоо белгиси туура эмес. Баракты жаңыртып көрүңүз.' })
   }
   next()
@@ -493,8 +522,10 @@ app.post('/api/admin/login', loginLimiter, async (req, res) => {
   if (!emailOk || !passwordOk) {
     return res.status(401).json({ error: 'Email же сырсөз туура эмес.' })
   }
-  req.session = { authenticated: true, v: await sessionVersion(), csrfToken: crypto.randomBytes(32).toString('hex') }
-  res.json({ ok: true })
+  const v = await sessionVersion()
+  const csrfToken = crypto.randomBytes(32).toString('hex')
+  req.session = { authenticated: true, v, csrfToken }
+  res.json({ ok: true, csrfToken, adminToken: createAdminToken(v, csrfToken) })
 })
 
 app.post('/api/admin/forgot-password', resetLimiter, async (req, res) => {
@@ -537,6 +568,8 @@ app.post('/api/admin/reset-password', resetLimiter, async (req, res) => {
 })
 
 app.get('/api/admin/session', async (req, res) => {
+  const bearerSession = await verifyAdminToken(req)
+  if (bearerSession) return res.json({ authenticated: true, csrfToken: bearerSession.csrfToken, telegramConfigured: telegram.configured })
   if (!req.session?.authenticated || req.session.v !== await sessionVersion()) return res.json({ authenticated: false })
   res.json({ authenticated: true, csrfToken: req.session.csrfToken, telegramConfigured: telegram.configured })
 })

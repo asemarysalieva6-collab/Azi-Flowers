@@ -1,4 +1,16 @@
 const apiBaseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+const ADMIN_TOKEN_KEY = 'azi_admin_token'
+
+export function getAdminToken() {
+  try { return localStorage.getItem(ADMIN_TOKEN_KEY) || '' } catch { return '' }
+}
+
+export function setAdminToken(token) {
+  try {
+    if (token) localStorage.setItem(ADMIN_TOKEN_KEY, token)
+    else localStorage.removeItem(ADMIN_TOKEN_KEY)
+  } catch {}
+}
 
 function apiUrl(path) {
   if (!apiBaseUrl) return path
@@ -16,6 +28,8 @@ export async function requestJson(path, { method = 'GET', body, csrfToken, fallb
   const headers = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (csrfToken && method !== 'GET') headers['X-CSRF-Token'] = csrfToken
+  const adminToken = getAdminToken()
+  if (adminToken) headers.Authorization = `Bearer ${adminToken}`
 
   let response
   try {

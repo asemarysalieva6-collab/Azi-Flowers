@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PasswordInput from '../components/ui/PasswordInput.jsx'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
-import { requestJson } from '../utils/api.js'
+import { requestJson, setAdminToken } from '../utils/api.js'
 
 const TITLES = {
   login: ['Вход', 'администратора', 'Войдите, чтобы управлять каталогом товаров, отзывами и публикациями.'],
@@ -49,11 +49,12 @@ export default function LoginPage() {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     run(async () => {
-      await requestJson('/api/admin/login', {
+      const session = await requestJson('/api/admin/login', {
         method: 'POST',
         body: { email: form.get('email'), password: form.get('password') },
         fallbackError: 'Не удалось войти.',
       })
+      setAdminToken(session.adminToken)
       navigate('/admin', { replace: true })
     })
   }

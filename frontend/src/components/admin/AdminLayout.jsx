@@ -6,6 +6,7 @@ import StatusMessage from '../ui/StatusMessage.jsx'
 import AdminSidebar from './AdminSidebar.jsx'
 import AdminTopbar from './AdminTopbar.jsx'
 import { adminTitleFor } from './adminNav.js'
+import { setAdminToken } from '../../utils/api.js'
 
 /** Session gate + sidebar/topbar shell for every /admin/* page. */
 export default function AdminLayout() {
@@ -33,6 +34,7 @@ export default function AdminLayout() {
     setLogout({ pending: true, error: '' })
     try {
       await session.request('/api/admin/logout', { method: 'POST' })
+      setAdminToken('')
       navigate('/login', { replace: true })
     } catch (error) {
       setLogout({ pending: false, error: error.message || 'Не удалось завершить сессию.' })

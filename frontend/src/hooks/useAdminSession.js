@@ -14,7 +14,12 @@ export default function useAdminSession() {
           ? { status: 'authenticated', csrfToken: session.csrfToken, error: '' }
           : { status: 'anonymous', csrfToken: '', error: '' })
       })
-      .catch((error) => active && setState({ status: 'error', csrfToken: '', error: error.message }))
+      .catch((error) => {
+        if (!active) return
+        setState(error.status === 401
+          ? { status: 'anonymous', csrfToken: '', error: '' }
+          : { status: 'error', csrfToken: '', error: error.message })
+      })
     return () => { active = false }
   }, [])
 
